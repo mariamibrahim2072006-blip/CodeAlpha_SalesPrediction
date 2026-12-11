@@ -16,6 +16,9 @@ sales, and by how much.
 dollars for TV, radio and newspaper in one market, and the resulting sales in thousands of
 units. All 200 rows are complete and none is duplicated.
 
+Source: the Kaggle dataset linked in the task,
+https://www.kaggle.com/datasets/bumba5341/advertisingcsv.
+
 ## Approach
 
 1. **Exploratory analysis** — correlation matrix and spend-against-sales plots. TV and radio
