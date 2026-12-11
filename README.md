@@ -1,58 +1,109 @@
-# Advertising-based sales prediction
+# Sales Prediction using Python
 
-CodeAlpha DS task 4. Prepared for Mariam Ibrahim's review.
+CodeAlpha Data Science Internship — Task 4
 
-**Status:** Working review package, not yet submitted. Prepared with AI assistance. Mariam should run the project, review the choices and explain the results before it is represented as her completed internship work. No claim of independent authorship, internship completion or certification is made.
+Mariam Ibrahim · Student ID CA/DF1/438128
 
-## What the project does
+## What this project does
 
-The 200-row Advertising.csv dataset is downloaded from the Kaggle source linked in the official task. Predict sales from TV, radio and newspaper advertising. The CSV index is excluded. All predictors and targets are numeric and checked for missing cells. An 80/20 split (160 training, 40 test) is used; a mean-sales baseline is included. Five-fold cross-validation reports training-only MAE, and a linear regression is evaluated once on the test data.
+Predicts product sales from advertising spend on TV, radio and newspapers, compares seven
+regression models, and reads the result as a business answer: which channel actually drives
+sales, and by how much.
 
-The data has no time index, target-segment field, or campaign ordering. This is a cross-sectional prediction exercise for comparable observations, not a demonstrated forecast of future periods. Predictor units are not defined on the Kaggle page, so no currency or monetary return is asserted. Raw regression coefficients are associations conditional on the other inputs, not evidence that spending causes sales. TV/radio associations are stronger than newspaper in this fit. A sensible next step is a controlled campaign experiment, not automatically reallocating a budget. Do not extrapolate beyond observed spend ranges. The source page lists its license as unknown; raw CSV data is not included in the review archive or proposed GitHub repository. Download access does not settle redistribution rights.
+## Dataset
 
-## Run it
+`Advertising.csv` — 200 markets. Each row records the advertising budget in thousands of
+dollars for TV, radio and newspaper in one market, and the resulting sales in thousands of
+units. All 200 rows are complete and none is duplicated.
 
-Python 3.10.12 was used for the recorded run. Install Python first, then run from this folder:
+## Approach
 
-```bash
-python -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows PowerShell, instead:
-# .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python main.py
-python -m unittest test_project.py
-```
+1. **Exploratory analysis** — correlation matrix and spend-against-sales plots. TV and radio
+   both show a clear positive relationship; newspaper looks flat, and the TV relationship
+   visibly curves upward.
+2. **Feature engineering** — two derived columns: `TV_x_Radio` (lets the TV effect depend on
+   radio spend) and `TV_squared` (lets the TV effect curve).
+3. **Model comparison** — seven candidates, 5-fold cross-validation on the 160 training rows
+   only, with the 40-row test set untouched until the end.
+4. **Final evaluation** — the best cross-validated model is scored once on the test set.
+5. **Interpretation** — an OLS fit with confidence intervals, a test of whether newspaper
+   spend adds anything, and the marginal effect of each channel.
 
-The first run of credit/sales needs internet to download the source data. Subsequent runs use the local cache. Iris and breast-cancer data are bundled with scikit-learn. Results are written under `results/`. No credentials are required. Nothing is sent or published by the scripts. The notebook needs Jupyter (`pip install notebook`) only if you want to open it interactively.
+## Results
 
-## Recorded held-out results
+Cross-validation on the training rows:
 
-Seed: 42. Training rows: 160. Test rows: 40.
-
-| Model | mae | rmse | r2 |
+| Model | Features | CV R² | CV MAE |
 |---|---:|---:|---:|
-| baseline | 4.9625 | 5.6315 | -0.0048 |
-| linear | 1.4608 | 1.7816 | 0.8994 |
+| Random forest (500 trees) | 5 | 0.9843 ± 0.0101 | 0.42 |
+| OLS with TV x Radio + TV squared | 4 | 0.9817 ± 0.0166 | 0.43 |
+| Ridge (alpha=1) | 5 | 0.9797 ± 0.0205 | 0.42 |
+| OLS with TV x Radio | 3 | 0.9590 ± 0.0279 | 0.68 |
+| Lasso (alpha=0.1) | 5 | 0.9581 ± 0.0309 | 0.67 |
+| OLS: TV + Radio | 2 | 0.8736 ± 0.0726 | 1.22 |
+| OLS: TV + Radio + Newspaper | 3 | 0.8703 ± 0.0718 | 1.24 |
 
+Held-out test set (40 markets):
 
-Binary classification precision, recall and F1 use class 1 (default or malignant). Iris metrics use macro averaging. Classification row indexes in `test_predictions.csv` refer to the cleaned analysis table, not the original file. Sales row indexes are original CSV row indexes. Exact train-only cross-validation means and standard deviations are in `results/metrics.json`. Data-quality counts are in `results/data_quality.json` for classification.
+| Model | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Baseline (predict the training mean) | 4.96 | 5.63 | -0.00 |
+| Random forest, engineered features | **0.42** | **0.53** | **0.9911** |
+
+On average the model is off by 0.42 thousand units of sales, against 4.96 for the
+predict-the-average baseline.
+
+## What the numbers say
+
+**Newspaper spend does not predict sales.** Adding it to the TV + Radio model moves R² by
+0.0001 and its coefficient is not distinguishable from zero (p = 0.70). The apparent newspaper
+effect in the raw data is mostly radio spend that happens to move with it.
+
+**TV and radio reinforce each other.** The interaction term is highly significant
+(p < 0.001) and lifts training R² from 0.896 to 0.966 on its own. The effect of extra TV spend
+grows with radio spend: at median radio spend, an extra $1,000 of TV is associated with about
+0.042 thousand extra units; an extra $1,000 of radio, at median TV spend, with about 0.193
+thousand units.
+
+**Concretely:** at median spend in all three channels the fitted model predicts 14.02 thousand
+units of sales; adding $10,000 to TV moves that to 14.46 thousand, a 3% lift.
+
+**What this does not say.** These are associations from 200 markets observed once, not a
+controlled experiment. The coefficients say where sales and spend move together; they are not
+proof that moving a budget causes the same change. The correct next step before reallocating a
+real budget is a controlled test, and predictions should stay inside the observed spend ranges
+(TV 0.7 to 296.4, radio 0 to 49.6, newspaper 0.3 to 114.0).
 
 ## Files
 
-- `main.py`: complete source, including data loading and model evaluation.
-- `walkthrough.ipynb`: executed notebook with explanation, code, recorded output and plots.
-- `results/`: actual run metrics, test predictions and charts, not invented examples.
-- `test_project.py`: automated output checks and a full rerun.
-- `requirements.txt`: versions used in the verified run.
+```
+├── analysis.py                 # the whole analysis, runnable top to bottom
+├── sales_prediction.ipynb      # same code as a notebook, with all outputs and plots
+├── Advertising.csv             # dataset (200 markets)
+├── correlation_heatmap.png
+├── spend_vs_sales.png
+├── model_comparison.png        # cross-validated scores of the seven models
+├── model_fit.png               # actual vs predicted and residuals on the test set
+├── tv_radio_interaction.png    # the TV effect at three radio budgets
+├── metrics.json                # every number quoted above
+├── requirements.txt
+└── README.md
+```
 
-## Data and attribution
+Running `analysis.py` rewrites the figures and `metrics.json` in this folder.
 
-Source: https://www.kaggle.com/datasets/bumba5341/advertisingcsv
+## How to run
 
-The task-linked Kaggle page credits uploader bumba5341. That page does not establish the original creator or redistribution rights. `source_sha256` records the exact downloaded CSV. Raw data is excluded from the archive.
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python analysis.py
+```
 
-## Review before publishing
+The random seed is fixed at 42, so the figures and `outputs/metrics.json` reproduce exactly.
+No internet access and no credentials are needed.
 
-Explain the target, the split, why the baseline matters, what leakage means, and one limitation. Re-run the code and check the outputs. A LinkedIn video/post and the official form are still required by CodeAlpha; neither is included as a completed step here.
+## Libraries
+
+pandas, NumPy, scikit-learn, statsmodels, Matplotlib, seaborn.

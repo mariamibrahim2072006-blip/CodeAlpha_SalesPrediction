@@ -1,0 +1,81 @@
+{
+  "rows": 200,
+  "train_rows": 160,
+  "test_rows": 40,
+  "baseline_test_mae": 4.963,
+  "best_model": "Random forest",
+  "best_features": [
+    "TV",
+    "Radio",
+    "Newspaper",
+    "TV_x_Radio",
+    "TV_squared"
+  ],
+  "test_mae": 0.416,
+  "test_rmse": 0.531,
+  "test_r2": 0.9911,
+  "cv_table": [
+    {
+      "model": "Random forest",
+      "n_features": 5,
+      "cv_r2_mean": 0.9843,
+      "cv_r2_std": 0.0101,
+      "cv_mae_mean": 0.422
+    },
+    {
+      "model": "OLS with TV x Radio + TV squared",
+      "n_features": 4,
+      "cv_r2_mean": 0.9817,
+      "cv_r2_std": 0.0166,
+      "cv_mae_mean": 0.4252
+    },
+    {
+      "model": "Ridge (alpha=1)",
+      "n_features": 5,
+      "cv_r2_mean": 0.9797,
+      "cv_r2_std": 0.0205,
+      "cv_mae_mean": 0.4216
+    },
+    {
+      "model": "OLS with TV x Radio",
+      "n_features": 3,
+      "cv_r2_mean": 0.959,
+      "cv_r2_std": 0.0279,
+      "cv_mae_mean": 0.6796
+    },
+    {
+      "model": "Lasso (alpha=0.1)",
+      "n_features": 5,
+      "cv_r2_mean": 0.9581,
+      "cv_r2_std": 0.0309,
+      "cv_mae_mean": 0.6697
+    },
+    {
+      "model": "OLS: TV + Radio",
+      "n_features": 2,
+      "cv_r2_mean": 0.8736,
+      "cv_r2_std": 0.0726,
+      "cv_mae_mean": 1.2162
+    },
+    {
+      "model": "OLS: TV + Radio + Newspaper",
+      "n_features": 3,
+      "cv_r2_mean": 0.8703,
+      "cv_r2_std": 0.0718,
+      "cv_mae_mean": 1.2371
+    }
+  ],
+  "ols_r2_train": 0.9656,
+  "ols_adj_r2_train": 0.9649,
+  "coef_TV": 0.01961,
+  "coef_Radio": 0.03494,
+  "coef_TV_x_Radio": 0.00105,
+  "p_TV_x_Radio": 1.9141292274983044e-39,
+  "coef_Newspaper_simple": 0.00276,
+  "p_Newspaper": 0.6958,
+  "r2_gain_newspaper": 0.000103,
+  "marginal_tv_at_median_radio": 0.0419,
+  "marginal_radio_at_median_tv": 0.1932,
+  "predicted_sales_median_spend": 14.02,
+  "predicted_sales_plus_10k_tv": 14.46
+}
